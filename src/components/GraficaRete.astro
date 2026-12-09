@@ -1,0 +1,137 @@
+---
+// Decorazione della home: una "rete" su una griglia di punti, come una basetta da laboratorio.
+// Il percorso evidenziato in blu richiama il percorso minimo (algoritmo di Dijkstra);
+// i nodi viola e verdi sono i colori delle materie. Disegnata in SVG: nessun file esterno,
+// si adatta da sola al tema chiaro/scuro.
+interface Props {
+  class?: string;
+}
+
+const { class: classe } = Astro.props;
+
+const nodi = {
+  a: [36, 56],
+  b: [132, 32],
+  c: [228, 64],
+  d: [84, 148],
+  e: [176, 128],
+  f: [244, 188],
+  g: [124, 212]
+} as const;
+type Nodo = keyof typeof nodi;
+
+// collegamenti della rete (grigi) e percorso minimo a → d → e → f (blu)
+const archi: [Nodo, Nodo][] = [
+  ['a', 'b'],
+  ['b', 'c'],
+  ['b', 'e'],
+  ['c', 'f'],
+  ['d', 'g'],
+  ['g', 'e'],
+  ['g', 'f']
+];
+const percorso: Nodo[] = ['a', 'd', 'e', 'f'];
+
+// pesi scritti accanto ad alcuni archi
+const pesi: { x: number; y: number; t: string }[] = [
+  { x: 49, y: 108, t: '4' },
+  { x: 129, y: 130, t: '3' },
+  { x: 220, y: 150, t: '2' },
+  { x: 84, y: 34, t: '7' },
+  { x: 162, y: 84, t: '5' },
+  { x: 188, y: 212, t: '6' }
+];
+
+// colore del bordo di ogni nodo (classi scritte per intero, così Tailwind le include)
+const coloreNodo: Record<Nodo, string> = {
+  a: 'stroke-brand-600 dark:stroke-brand-400',
+  b: 'stroke-emerald-500',
+  c: 'stroke-violet-500',
+  d: 'stroke-brand-600 dark:stroke-brand-400',
+  e: 'stroke-brand-600 dark:stroke-brand-400',
+  f: 'stroke-brand-600 dark:stroke-brand-400',
+  g: 'stroke-violet-500'
+};
+
+const punti = percorso.map((n) => nodi[n].join(',')).join(' ');
+---
+
+<svg
+  viewBox="0 0 280 240"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  focusable="false"
+  class:list={['grafica-home', classe]}
+>
+  <defs>
+    <pattern id="gh-punti" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.2" class="fill-slate-300 dark:fill-slate-700" />
+    </pattern>
+    <radialGradient id="gh-sfuma">
+      <stop offset="0.55" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </radialGradient>
+    <mask id="gh-maschera">
+      <rect width="280" height="240" fill="url(#gh-sfuma)" />
+    </mask>
+  </defs>
+
+  <!-- griglia di punti, sfumata ai bordi -->
+  <rect width="280" height="240" fill="url(#gh-punti)" mask="url(#gh-maschera)" />
+
+  <!-- rete -->
+  <g class="stroke-slate-300 dark:stroke-slate-600" stroke-width="2" stroke-linecap="round">
+    {archi.map(([p, q]) => <line x1={nodi[p][0]} y1={nodi[p][1]} x2={nodi[q][0]} y2={nodi[q][1]} />)}
+  </g>
+
+  <!-- percorso minimo -->
+  <polyline
+    points={punti}
+    pathLength="1"
+    fill="none"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="gh-percorso stroke-brand-600 dark:stroke-brand-400"
+  />
+
+  <!-- pesi -->
+  <g class="fill-slate-500 font-mono dark:fill-slate-400" font-size="11" text-anchor="middle">
+    {pesi.map((p) => <text x={p.x} y={p.y}>{p.t}</text>)}
+  </g>
+
+  <!-- nodi -->
+  {
+    (Object.keys(nodi) as Nodo[]).map((n) => (
+      <circle
+        cx={nodi[n][0]}
+        cy={nodi[n][1]}
+        r={n === 'a' || n === 'f' ? 11 : 9}
+        stroke-width="3"
+        class:list={[
+          coloreNodo[n],
+          n === 'a' || n === 'f' ? 'fill-brand-600 dark:fill-brand-400' : 'fill-white dark:fill-slate-950'
+        ]}
+      />
+    ))
+  }
+</svg>
+
+<style>
+  /* il percorso si "disegna" una volta all'apertura della pagina */
+  .gh-percorso {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: gh-disegna 1.6s ease-out 0.3s both;
+  }
+  @keyframes gh-disegna {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gh-percorso {
+      animation: none;
+    }
+  }
+</style>
