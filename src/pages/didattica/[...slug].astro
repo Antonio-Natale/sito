@@ -5,6 +5,7 @@ import EntryLayout from '@/layouts/EntryLayout.astro';
 import Card from '@/components/Card.astro';
 import Icona from '@/components/Icona.astro';
 import VisualizzatorePdf from '@/components/VisualizzatorePdf.astro';
+import SchedeRisorse from '@/components/SchedeRisorse.astro';
 import { getMateria } from '@/data/site';
 import { confrontaMateriali, materialiVicini } from '@/lib/materiali';
 import { ETICHETTE_TIPO, formatClassi, formatDate, getPublished, slugify, withBase } from '@/lib/utils';
@@ -48,6 +49,8 @@ const materia = getMateria(d.materia)!;
 const isPdf = (f: string) => f.toLowerCase().endsWith('.pdf');
 const pdfIncorporati = d.allegati.filter((a) => !a.scaricabile && isPdf(a.file));
 const link = d.allegati.filter((a) => a.scaricabile || !isPdf(a.file));
+// con due o più risorse da leggere nella pagina (slide HTML e PDF) si usano le schede
+const conSchede = (d.slides ? 1 : 0) + pdfIncorporati.length > 1;
 
 const meta = [
   d.argomento,
@@ -90,14 +93,19 @@ const meta = [
   }
 
   {
-    d.slides && (
-      <section slot="prima" class="mt-8 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
-        <iframe src={withBase(d.slides)} title={`Slide: ${d.title}`} class="aspect-video w-full bg-white" allowfullscreen loading="lazy" />
-      </section>
+    conSchede ? (
+      <SchedeRisorse slot="prima" titolo={d.title} slides={d.slides} pdf={pdfIncorporati} />
+    ) : (
+      <Fragment slot="prima">
+        {d.slides && (
+          <section class="mt-8 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+            <iframe src={withBase(d.slides)} title={`Slide: ${d.title}`} class="aspect-video w-full bg-white" allowfullscreen loading="lazy" />
+          </section>
+        )}
+        {pdfIncorporati.map((a) => <VisualizzatorePdf file={a.file} nome={a.nome} />)}
+      </Fragment>
     )
   }
-
-  {pdfIncorporati.map((a) => <VisualizzatorePdf slot="prima" file={a.file} nome={a.nome} />)}
 
   <Content />
 

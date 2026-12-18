@@ -257,7 +257,8 @@ const { file, nome, compatto = false, consentiStampa = false } = Astro.props;
     let ultimaLarghezza = box.clientWidth;
     let timer: number | undefined;
     new ResizeObserver(() => {
-      if (box.clientWidth === ultimaLarghezza) return;
+      // larghezza 0 = riquadro nascosto (scheda o pannello chiuso): niente da ridisegnare
+      if (box.clientWidth === 0 || box.clientWidth === ultimaLarghezza) return;
       ultimaLarghezza = box.clientWidth;
       clearTimeout(timer);
       timer = window.setTimeout(ridisponi, 150);

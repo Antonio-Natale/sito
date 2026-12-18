@@ -544,6 +544,13 @@ Ogni PDF compare **dentro la pagina**, in un visualizzatore con zoom (+/−), in
 pagina e pulsante **schermo intero** (⛶). Non c'è il pulsante di download; tasto destro,
 Ctrl+S e Ctrl+P sono bloccati e il documento non viene stampato.
 
+**Più risorse nello stesso materiale** (ad esempio presentazione e dispensa, oppure slide HTML
+e un PDF): compaiono in un unico riquadro **a schede**, una per risorsa, con il `nome` come
+titolo della scheda. Si vede una risorsa per volta (all'apertura la prima: le slide HTML, se
+ci sono, poi i PDF nell'ordine in cui sono scritti) e ognuna si carica solo quando si apre la
+sua scheda. Se il `nome` contiene «slide» o «presentazione» la scheda ha l'icona delle slide,
+altrimenti quella del documento. Con una sola risorsa la pagina resta senza schede.
+
 > È un **deterrente**, non una protezione assoluta: il sito e il repository sono pubblici,
 > quindi chi sa usare gli strumenti per sviluppatori può comunque recuperare il file.
 

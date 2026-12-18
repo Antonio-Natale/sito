@@ -1,0 +1,123 @@
+---
+// Più risorse dello stesso materiale (slide HTML e/o PDF) in un unico riquadro a schede:
+// se ne vede una per volta. Le schede nascoste non caricano nulla finché non vengono aperte
+// (il visualizzatore PDF parte solo quando diventa visibile, l'iframe ha loading="lazy").
+import Icona from '@/components/Icona.astro';
+import VisualizzatorePdf from '@/components/VisualizzatorePdf.astro';
+import { withBase } from '@/lib/utils';
+
+interface Props {
+  /** titolo del materiale, per l'iframe delle slide */
+  titolo: string;
+  /** presentazione HTML in public/ (campo "slides") */
+  slides?: string;
+  /** PDF da mostrare nella pagina */
+  pdf: { nome: string; file: string }[];
+}
+
+const { titolo, slides, pdf } = Astro.props;
+
+type Risorsa = { tipo: 'slides' | 'pdf'; nome: string; file: string };
+const risorse: Risorsa[] = [
+  ...(slides ? [{ tipo: 'slides' as const, nome: 'Slide', file: slides }] : []),
+  ...pdf.map((a) => ({ tipo: 'pdf' as const, nome: a.nome, file: a.file }))
+];
+
+// icona dedotta dal tipo e dal nome (es. "Presentazione" → slide, "Dispensa" → documento)
+const icona = (r: Risorsa) =>
+  r.tipo === 'slides' || /slide|presentazion/i.test(r.nome) ? 'tipo-slide' : 'tipo-dispensa';
+---
+
+<section class="schede-risorse mt-8 xl:-mx-32" data-schede>
+  <div
+    role="tablist"
+    aria-label="Risorse del materiale"
+    class="no-print flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.slate.200)] dark:shadow-[inset_0_-1px_0_theme(colors.slate.800)]"
+  >
+    {
+      risorse.map((r, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`scheda-risorsa-${i}`}
+          aria-controls={`pannello-risorsa-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          class="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-t-lg border-b-2 border-transparent px-4 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 aria-selected:border-brand-600 aria-selected:text-brand-700 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100 dark:aria-selected:border-brand-400 dark:aria-selected:text-brand-300"
+        >
+          <Icona nome={icona(r)} />
+          {r.nome}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    risorse.map((r, i) => (
+      <div
+        role="tabpanel"
+        id={`pannello-risorsa-${i}`}
+        aria-labelledby={`scheda-risorsa-${i}`}
+        hidden={i !== 0}
+        class="pt-4"
+      >
+        {r.tipo === 'slides' ? (
+          <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+            <iframe src={withBase(r.file)} title={`Slide: ${titolo}`} class="aspect-video w-full bg-white" allowfullscreen loading="lazy" />
+          </div>
+        ) : (
+          <VisualizzatorePdf file={r.file} nome={r.nome} />
+        )}
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  /* il riquadro a schede gestisce già margini e larghezza */
+  .schede-risorse :global(.pdf-viewer) {
+    margin: 0;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-schede]').forEach((root) => {
+    const schede = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const pannelli = schede.map((s) => document.getElementById(s.getAttribute('aria-controls')!)!);
+    // punto di lettura di ogni PDF: un elemento nascosto perde lo scorrimento
+    const letto = new Map<HTMLElement, number>();
+
+    function attiva(n: number, focus: boolean) {
+      schede.forEach((s, i) => {
+        const on = i === n;
+        const p = pannelli[i];
+        const pagine = p.querySelector<HTMLElement>('[data-pages]');
+        if (!on && !p.hidden && pagine) letto.set(p, pagine.scrollTop);
+        s.setAttribute('aria-selected', String(on));
+        s.tabIndex = on ? 0 : -1;
+        p.hidden = !on;
+        if (on && pagine && letto.has(p)) {
+          pagine.scrollTop = letto.get(p)!;
+          pagine.dispatchEvent(new Event('scroll')); // aggiorna l'indicatore di pagina
+        }
+      });
+      if (focus) schede[n].focus();
+    }
+
+    schede.forEach((s, i) => {
+      s.addEventListener('click', () => attiva(i, false));
+      s.addEventListener('keydown', (e) => {
+        const ultimo = schede.length - 1;
+        const n =
+          e.key === 'ArrowRight' ? (i === ultimo ? 0 : i + 1)
+          : e.key === 'ArrowLeft' ? (i === 0 ? ultimo : i - 1)
+          : e.key === 'Home' ? 0
+          : e.key === 'End' ? ultimo
+          : -1;
+        if (n < 0) return;
+        e.preventDefault();
+        attiva(n, true);
+      });
+    });
+  });
+</script>
