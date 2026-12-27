@@ -27,6 +27,11 @@ allegati:
   - nome: Dispensa
     file: documenti/logistica/parte-5-colli-e-unita-di-carico/Dispensa_Logistica_Parte5_Colli_e_unita_di_carico.pdf
 
+# SIMULAZIONI — pagine interattive in public/simulazioni/<nome>/index.html
+simulazioni:
+  - nome: Componi il pallet
+    file: simulazioni/componi-il-pallet/index.html
+    descrizione: "Dopo la dispensa, disponi i colli sul pallet, controlla peso ed equilibrio e prova il trasporto."
 
 # SLIDE HTML (cartella in public/slides/parte-5-colli-e-unita-di-carico/ con dentro index.html):
 # slides: slides/parte-5-colli-e-unita-di-carico/
