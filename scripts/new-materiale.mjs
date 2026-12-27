@@ -171,6 +171,12 @@ tags: []
 #   - nome: Scheda di esercizi
 #     file: ${docs}/altro-file.pdf
 
+# SIMULAZIONI (pagine interattive in public/simulazioni/<nome>/index.html):
+# simulazioni:
+#   - nome: Magazzino 3D
+#     file: simulazioni/magazzino-3d/index.html
+#     descrizione: "Frase facoltativa mostrata sopra la simulazione."
+
 # SLIDE HTML (cartella in public/slides/${slug}/ con dentro index.html):
 # slides: slides/${slug}/
 

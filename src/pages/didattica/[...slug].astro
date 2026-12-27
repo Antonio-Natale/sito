@@ -49,8 +49,8 @@ const materia = getMateria(d.materia)!;
 const isPdf = (f: string) => f.toLowerCase().endsWith('.pdf');
 const pdfIncorporati = d.allegati.filter((a) => !a.scaricabile && isPdf(a.file));
 const link = d.allegati.filter((a) => a.scaricabile || !isPdf(a.file));
-// con due o più risorse da leggere nella pagina (slide HTML e PDF) si usano le schede
-const conSchede = (d.slides ? 1 : 0) + pdfIncorporati.length > 1;
+// con due o più risorse da leggere nella pagina (slide HTML e PDF), o con una simulazione, si usano le schede
+const conSchede = d.simulazioni.length > 0 || (d.slides ? 1 : 0) + pdfIncorporati.length > 1;
 
 const meta = [
   d.argomento,
@@ -94,7 +94,7 @@ const meta = [
 
   {
     conSchede ? (
-      <SchedeRisorse slot="prima" titolo={d.title} slides={d.slides} pdf={pdfIncorporati} />
+      <SchedeRisorse slot="prima" titolo={d.title} slides={d.slides} pdf={pdfIncorporati} simulazioni={d.simulazioni} />
     ) : (
       <Fragment slot="prima">
         {d.slides && (

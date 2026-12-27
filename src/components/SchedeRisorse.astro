@@ -1,5 +1,5 @@
 ---
-// Più risorse dello stesso materiale (slide HTML e/o PDF) in un unico riquadro a schede:
+// Più risorse dello stesso materiale (slide HTML, PDF, simulazioni) in un unico riquadro a schede:
 // se ne vede una per volta. Le schede nascoste non caricano nulla finché non vengono aperte
 // (il visualizzatore PDF parte solo quando diventa visibile, l'iframe ha loading="lazy").
 import Icona from '@/components/Icona.astro';
@@ -13,19 +13,24 @@ interface Props {
   slides?: string;
   /** PDF da mostrare nella pagina */
   pdf: { nome: string; file: string }[];
+  /** pagine interattive in public/simulazioni/ */
+  simulazioni?: { nome: string; file: string; descrizione?: string }[];
 }
 
-const { titolo, slides, pdf } = Astro.props;
+const { titolo, slides, pdf, simulazioni = [] } = Astro.props;
 
-type Risorsa = { tipo: 'slides' | 'pdf'; nome: string; file: string };
+type Risorsa = { tipo: 'slides' | 'pdf' | 'simulazione'; nome: string; file: string; descrizione?: string };
 const risorse: Risorsa[] = [
   ...(slides ? [{ tipo: 'slides' as const, nome: 'Slide', file: slides }] : []),
-  ...pdf.map((a) => ({ tipo: 'pdf' as const, nome: a.nome, file: a.file }))
+  ...pdf.map((a) => ({ tipo: 'pdf' as const, nome: a.nome, file: a.file })),
+  ...simulazioni.map((s) => ({ tipo: 'simulazione' as const, ...s }))
 ];
 
 // icona dedotta dal tipo e dal nome (es. "Presentazione" → slide, "Dispensa" → documento)
 const icona = (r: Risorsa) =>
-  r.tipo === 'slides' || /slide|presentazion/i.test(r.nome) ? 'tipo-slide' : 'tipo-dispensa';
+  r.tipo === 'simulazione' ? 'cubo'
+  : r.tipo === 'slides' || /slide|presentazion/i.test(r.nome) ? 'tipo-slide'
+  : 'tipo-dispensa';
 ---
 
 <section class="schede-risorse mt-8 xl:-mx-32" data-schede>
@@ -65,6 +70,24 @@ const icona = (r: Risorsa) =>
           <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
             <iframe src={withBase(r.file)} title={`Slide: ${titolo}`} class="aspect-video w-full bg-white" allowfullscreen loading="lazy" />
           </div>
+        ) : r.tipo === 'simulazione' ? (
+          <>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+              {r.descrizione && <p class="text-slate-600 dark:text-slate-400">{r.descrizione}</p>}
+              <a
+                href={withBase(r.file)}
+                target="_blank"
+                rel="noopener"
+                class="no-print inline-flex min-h-11 items-center gap-2 font-medium text-brand-700 hover:underline dark:text-brand-300"
+              >
+                <Icona nome="apri" />
+                Apri a tutta pagina
+              </a>
+            </div>
+            <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+              <iframe src={i === 0 ? withBase(r.file) : undefined} data-src={i === 0 ? undefined : withBase(r.file)} title={`${r.nome}: ${titolo}`} class="block h-[80vh] max-h-[760px] min-h-[540px] w-full" allowfullscreen loading="lazy" />
+            </div>
+          </>
         ) : (
           <VisualizzatorePdf file={r.file} nome={r.nome} />
         )}
@@ -96,6 +119,12 @@ const icona = (r: Risorsa) =>
         s.setAttribute('aria-selected', String(on));
         s.tabIndex = on ? 0 : -1;
         p.hidden = !on;
+        // le simulazioni si caricano alla prima apertura: loading="lazy" non basta in un pannello nascosto
+        const daCaricare = on && p.querySelector<HTMLIFrameElement>('iframe[data-src]');
+        if (daCaricare) {
+          daCaricare.src = daCaricare.dataset.src!;
+          daCaricare.removeAttribute('data-src');
+        }
         if (on && pagine && letto.has(p)) {
           pagine.scrollTop = letto.get(p)!;
           pagine.dispatchEvent(new Event('scroll')); // aggiorna l'indicatore di pagina

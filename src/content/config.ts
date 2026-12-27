@@ -38,6 +38,10 @@ const materiali = defineCollection({
       .default([]),
     // presentazione HTML in public/slides/<nome>/ (es. "slides/reti/")
     slides: z.string().optional(),
+    // pagine interattive in public/simulazioni/<nome>/index.html, mostrate in una scheda dopo i PDF
+    simulazioni: z
+      .array(z.object({ nome: z.string(), file: z.string(), descrizione: z.string().optional() }))
+      .default([]),
     draft: z.boolean().default(false)
   })
 });

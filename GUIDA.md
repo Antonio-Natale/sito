@@ -231,6 +231,7 @@ Sito Web/
 ├── public/
 │   ├── documenti/             ← PDF, immagini e allegati: una cartella per argomento, dentro una per materiale
 │   ├── slides/                ← presentazioni HTML, una cartella per presentazione
+│   ├── simulazioni/           ← pagine interattive (es. magazzino 3D), una cartella per simulazione
 │   └── favicon.svg            ← icona nella scheda del browser (iniziali "AN")
 ├── scripts/                   ← gli script new:materiale e new:cv
 ├── private/                   ← file personali: NON viene mai pubblicata
@@ -483,6 +484,7 @@ Qui il testo della pagina: obiettivi, indice, istruzioni...
 | `tags` | no | Parole chiave, usate dalla ricerca |
 | `allegati` | no | PDF da leggere nella pagina (vedi [sezione 10](#10-allegati-immagini-e-slide)) |
 | `slides` | no | Cartella di una presentazione HTML |
+| `simulazioni` | no | Pagine interattive da mostrare in una scheda (vedi [sezione 10](#10-allegati-immagini-e-slide)) |
 | `draft` | no | `true` = bozza, visibile solo in anteprima |
 
 ### Argomenti e ordine
@@ -585,7 +587,7 @@ Per i video usa YouTube o Drive e metti il link nel testo della scheda.
 > l'immagine nel posto sbagliato e **la pubblicazione si blocca**.
 > Nel testo Markdown i percorsi interni vanno sempre scritti con `/sito/` davanti
 > (anche i link ad altre pagine: `[vedi esercizi](/sito/didattica/esercizi-reti/)`).
-> Nei campi `allegati` e `slides` invece **no**: lì il prefisso viene aggiunto da solo.
+> Nei campi `allegati`, `slides` e `simulazioni` invece **no**: lì il prefisso viene aggiunto da solo.
 
 ### Slide HTML
 
@@ -598,6 +600,22 @@ se la presentazione HTML ha un suo pulsante).
 
 Per presentazioni PowerPoint o Google Slides è più semplice esportarle in **PDF** e
 caricarle come allegato: verranno mostrate nel visualizzatore.
+
+### Simulazioni interattive
+
+1. Crea una cartella `public/simulazioni/<nome>/` con dentro un file `index.html`.
+2. Nella scheda del materiale aggiungi:
+
+```yaml
+simulazioni:
+  - nome: Magazzino 3D
+    file: simulazioni/magazzino-3d/index.html
+    descrizione: "Frase facoltativa mostrata sopra la simulazione."
+```
+
+La simulazione compare in una **scheda dopo i PDF**, con il link «Apri a tutta pagina», e si
+carica solo quando la scheda viene aperta. La stessa simulazione può essere richiamata in più
+materiali senza copiare il file.
 
 ---
 

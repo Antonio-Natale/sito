@@ -27,6 +27,12 @@ allegati:
   - nome: Dispensa
     file: documenti/logistica/parte-3-il-magazzino-e-le-sue-aree/Dispensa_Logistica_Parte3_Il_magazzino_e_le_sue_aree.pdf
 
+# SIMULAZIONI — pagine interattive in public/simulazioni/<nome>/index.html
+simulazioni:
+  - nome: Magazzino 3D
+    file: simulazioni/magazzino-3d/index.html
+    descrizione: "Dopo la dispensa, esplora le aree del magazzino, trova le ubicazioni dal codice e prepara un ordine."
+
 # SLIDE HTML (cartella in public/slides/parte-3-il-magazzino-e-le-sue-aree/ con dentro index.html):
 # slides: slides/parte-3-il-magazzino-e-le-sue-aree/
 
