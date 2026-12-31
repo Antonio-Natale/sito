@@ -24,6 +24,7 @@ const materiali = defineCollection({
         'compiti',
         'simulazione',
         'laboratorio',
+        'uda',
         'video',
         'altro'
       ])

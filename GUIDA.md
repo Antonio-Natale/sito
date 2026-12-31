@@ -479,7 +479,7 @@ Qui il testo della pagina: obiettivi, indice, istruzioni...
 | `argomento` | sì | Raggruppa i materiali: vedi sotto |
 | `classi` | no | Anni consigliati da 1 a 5, es. `[3]` o `[3, 4]`; `[]` = tutte le classi. Usato dal filtro «Classe» |
 | `data` | sì | `AAAA-MM-GG`. Determina gli "Ultimi materiali" in home e l'ordine dentro l'argomento |
-| `tipo` | no | `dispensa` (predefinito), `slide`, `esercizi`, `mappa`, `recupero`, `compiti`, `simulazione`, `laboratorio`, `video`, `altro` |
+| `tipo` | no | `dispensa` (predefinito), `slide`, `esercizi`, `mappa`, `recupero`, `compiti`, `simulazione`, `laboratorio`, `uda`, `video`, `altro` |
 | `ordine` | no | Posizione dentro l'argomento: 1, 2, 3… (vedi sotto) |
 | `tags` | no | Parole chiave, usate dalla ricerca |
 | `allegati` | no | PDF da leggere nella pagina (vedi [sezione 10](#10-allegati-immagini-e-slide)) |

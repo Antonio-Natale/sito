@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { chiedi, chiudi, ROOT, scegli, slugify, yamlString } from './lib-cli.mjs';
 
 const DIR = join(ROOT, 'src', 'content', 'materiali');
-const TIPI = ['dispensa', 'slide', 'esercizi', 'mappa', 'recupero', 'compiti', 'simulazione', 'laboratorio', 'video', 'altro'];
+const TIPI = ['dispensa', 'slide', 'esercizi', 'mappa', 'recupero', 'compiti', 'simulazione', 'laboratorio', 'uda', 'video', 'altro'];
 
 // Legge le materie da src/data/site.ts (coppie slug/nome dentro MATERIE)
 function leggiMaterie() {

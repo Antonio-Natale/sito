@@ -77,6 +77,7 @@ export const ETICHETTE_TIPO: Record<string, string> = {
   compiti: 'Compiti',
   simulazione: 'Simulazione di verifica',
   laboratorio: 'Laboratorio',
+  uda: 'UDA',
   video: 'Video',
   altro: 'Altro'
 };
